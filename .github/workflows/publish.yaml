@@ -36,6 +36,10 @@ jobs:
           cache-dependency-path: ./package-lock.json
           registry-url: "https://registry.npmjs.org"
 
+      # Trusted publishing (OIDC) needs npm 11.5.1+; Node 22 ships npm 10.
+      - name: Upgrade npm
+        run: npm install -g npm@11
+
       - name: Install dependencies
         run: npm ci
 
@@ -81,8 +85,6 @@ jobs:
       - name: Publish to NPM
         if: steps.version.outputs.should_publish == 'true'
         run: npm publish
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Create GitHub Release
         if: steps.version.outputs.should_publish == 'true'
